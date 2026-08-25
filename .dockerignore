@@ -1,0 +1,9 @@
+*
+!settings.gradle.kts
+!build.gradle.kts
+!gradle.properties
+!gradlew
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+!web/src/**
+!web/build.gradle.kts

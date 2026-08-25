@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muzice</title>
+<link rel="icon" type="image/png" href="/wordmark.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="glow glow-a"></div>
+<div class="glow glow-b"></div>
+<div class="glow glow-c"></div>
+
+<header class="glass topbar">
+  <nav class="nav">
+    <button class="navlink active" data-view="home">Search</button>
+    <button class="navlink" data-view="playlists">Playlists</button>
+  </nav>
+  <div class="topbar-right">
+    <button id="theme-toggle" class="iconbtn" title="Toggle theme">◐</button>
+    <div id="auth-area"></div>
+  </div>
+</header>
+
+<main>
+  <section id="view-home">
+    <div class="hero" id="brand-home" title="Muzice">
+      <img src="/wordmark.png" alt="Muzice" class="hero-logo">
+    </div>
+    <div class="searchwrap">
+      <div class="glass searchbar">
+        <span class="searchicon">⌕</span>
+        <input id="search-input" type="text" placeholder="Search songs, artists, playlists…" autocomplete="off">
+        <button id="search-clear" class="iconbtn hidden" title="Clear">✕</button>
+      </div>
+      <div id="suggestions" class="glass suggestions hidden"></div>
+      <div id="chips" class="chips hidden">
+        <button class="chip active" data-filter="songs">Songs</button>
+        <button class="chip" data-filter="videos">Videos</button>
+        <button class="chip" data-filter="playlists">Playlists</button>
+      </div>
+    </div>
+
+    <div id="playlist-detail" class="hidden">
+      <div class="detail-head">
+        <button id="detail-back" class="iconbtn">←</button>
+        <div class="detail-meta">
+          <h2 id="detail-title"></h2>
+          <p id="detail-sub"></p>
+        </div>
+        <button id="detail-playall" class="btn">▶ Play all</button>
+        <button id="detail-dlall" class="btn primary">↓ Download all</button>
+      </div>
+      <div id="detail-list" class="rows"></div>
+    </div>
+
+    <h2 id="home-title">Recommended</h2>
+    <div id="grid" class="grid"></div>
+    <div id="status" class="status hidden"></div>
+  </section>
+
+  <section id="view-playlists" class="hidden">
+    <div class="glass card">
+      <h3>Playlist downloader</h3>
+      <p class="muted">Paste a YouTube playlist link — grab everything as one ZIP, or download the tracks separately.</p>
+      <div class="import-row">
+        <input id="pl2-input" type="text" placeholder="https://www.youtube.com/playlist?list=…">
+        <button id="pl2-load" class="btn primary">Load</button>
+      </div>
+      <div id="pl2-result" class="muted"></div>
+    </div>
+
+    <div id="pl2-box" class="hidden">
+      <div class="detail-head">
+        <div class="detail-meta">
+          <h2 id="pl2-title"></h2>
+          <p id="pl2-sub"></p>
+        </div>
+      </div>
+      <div class="glass card bulk-card">
+        <div class="dl-group">
+          <span class="dl-label">Format</span>
+          <div id="pl2-formats" class="chiprow"></div>
+        </div>
+        <div class="dl-group" id="pl2-q-group" style="margin-bottom:0">
+          <span class="dl-label">MP3 quality</span>
+          <div id="pl2-quality" class="chiprow"></div>
+        </div>
+      </div>
+      <div class="dl-options">
+        <button id="pl2-zip" class="dl-option glass">
+          <span class="do-icon">📦</span>
+          <span class="do-text">
+            <span class="do-title">Download as ZIP</span>
+            <span class="do-desc" id="pl2-zip-desc">One .zip file with every track</span>
+          </span>
+        </button>
+        <button id="pl2-separate" class="dl-option glass">
+          <span class="do-icon">🎵</span>
+          <span class="do-text">
+            <span class="do-title">Download separately</span>
+            <span class="do-desc" id="pl2-sep-desc">Each track as an individual file</span>
+          </span>
+        </button>
+      </div>
+      <div id="pl2-list" class="rows"></div>
+
+      <div class="lib-head" style="margin-top:28px">
+        <h2>History</h2>
+        <button id="history-clear" class="btn subtle">Clear</button>
+      </div>
+      <div id="history-list" class="rows"></div>
+    </div>
+  </section>
+</main>
+
+<footer id="player" class="glass player hidden">
+  <img id="player-art" src="" alt="">
+  <div class="player-meta">
+    <div id="player-title"></div>
+    <div id="player-artist" class="muted"></div>
+  </div>
+  <div class="player-center">
+    <button id="player-toggle" class="iconbtn big">▶</button>
+    <div class="progress-row">
+      <span id="time-cur" class="muted tiny">0:00</span>
+      <input id="seek" type="range" min="0" max="1000" value="0">
+      <span id="time-total" class="muted tiny">0:00</span>
+    </div>
+  </div>
+  <div class="player-right">
+    <button id="player-dl" class="iconbtn" title="Download">↓</button>
+    <input id="volume" type="range" min="0" max="100" value="100" class="vol">
+  </div>
+</footer>
+
+<div id="dl-modal" class="modal hidden">
+  <div class="glass modal-card">
+    <h3>Download</h3>
+    <div id="dl-title" class="muted dl-title"></div>
+    <div class="dl-group">
+      <span class="dl-label">Format</span>
+      <div id="dl-formats" class="chiprow"></div>
+    </div>
+    <div class="dl-group" id="dl-q-group">
+      <span class="dl-label">Quality</span>
+      <div id="dl-quality" class="chiprow"></div>
+    </div>
+    <div class="modal-actions">
+      <button id="dl-cancel" class="btn subtle">Cancel</button>
+      <button id="dl-go" class="btn primary">Download</button>
+    </div>
+  </div>
+</div>
+
+<audio id="audio" preload="none"></audio>
+<script src="/app.js"></script>
+</body>
+</html>

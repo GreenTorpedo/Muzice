@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: muzice
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/config
+    autoDeploy: true
