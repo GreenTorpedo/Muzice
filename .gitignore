@@ -20,4 +20,5 @@ tools/
 muzice_crash.log
 
 *.log
+*.exe
 .openchamber/

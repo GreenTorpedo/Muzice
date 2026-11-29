@@ -1,108 +1,121 @@
-# Muzice
+<p align="center">
+  <img src="assets/logo.png" alt="Muzice" width="112" />
+</p>
 
-Search, stream and download music from YouTube — free, no ads.
+<h1 align="center">Muzice</h1>
 
-Muzice comes in three forms, all powered by the same engine as NewPipe (NewPipeExtractor):
+<p align="center">
+  Search, stream, and download music from YouTube — free, ad-free, and open source.
+</p>
 
-- **Windows app** — `MuZice.exe`, a local server plus a chromeless app window
-- **Android app** — native Compose app, everything runs on the phone (no server)
-- **Web server** — the same UI, self-hosted (Docker / Render)
+<p align="center">
+  <a href="https://github.com/GreenTorpedo/Muzice/releases/latest"><img src="https://img.shields.io/github/v/release/GreenTorpedo/Muzice?label=Download&color=a3e635&style=flat-square" alt="Latest Release" /></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
+  <img src="https://img.shields.io/badge/Windows-64--bit-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows" />
+  <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Ready" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="License: GPL-3.0" /></a>
+</p>
+
+---
+
+Muzice comes in three forms, all powered by [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor):
+
+- **Android app** — native Jetpack Compose app; everything runs on your phone with no server needed
+- **Windows desktop app** — standalone `MuZice.exe` with a bundled Java runtime and native media key support
+- **Self-hosted Web app** — the same frosted-glass UI, ready for Docker or Render
+
+## Download & Install
+
+Grab the latest pre-built packages from the [**Releases page**](https://github.com/GreenTorpedo/Muzice/releases/latest) — no developer tools required.
+
+### Android (Android 8.0+)
+1. Download **`Muzice-v*.apk`** from the [latest release](https://github.com/GreenTorpedo/Muzice/releases/latest).
+2. Open the APK on your phone (if prompted, allow **Install unknown apps** for your browser or file manager).
+3. Launch **Muzice** — no sign-in or server setup required.
+
+### Windows (64-bit)
+1. Download **`MuZice-windows-*.zip`** from the [latest release](https://github.com/GreenTorpedo/Muzice/releases/latest).
+2. Extract the ZIP anywhere and double-click **`MuZice.exe`**.
+3. Java is bundled inside the ZIP, so nothing else needs to be installed.
+
+> **Optional for Windows MP3/WAV downloads:** Place `ffmpeg.exe` in `tools/ffmpeg/` and `yt-dlp.exe` in `tools/yt-dlp/` inside the extracted `MuZice` folder (or have them on your `PATH`). Without FFmpeg, downloads still work in the original audio format.
+
+### Self-Hosted Web (Docker / Render)
+```bash
+docker build -t muzice .
+docker run -p 8080:8080 muzice
+```
+Open `http://localhost:8080`. A `render.yaml` blueprint is also included for one-click deployment on Render.
+
+---
 
 ## Features
 
-- Search with live suggestions (Songs / Videos / Playlists), recommended tracks, recently played
-- Playback queue: next/previous, shuffle, repeat, "play next" / "add to queue"
-- Windows media keys and the Windows media overlay; Android notification + lock-screen controls
-- Downloads: MP3 (128–320 kbps), M4A, OPUS, WAV on Windows/web; M4A and OPUS on Android.
-  Files are tagged with title, artist and square cover art
-- Playlists: open from search or a pasted link, save to your library, download as one ZIP
-  (streamed straight to disk) or as separate files
-- Android: "Share → Muzice" from the YouTube apps, downloads to Music/Muzice that play offline
-- Dark / light theme
+- **Fast playback** — audio-only stream extraction, background prefetching, pooled HTTP/2 range streaming, and fast-start buffering
+- **Search & discovery** — live search suggestions, Songs / Videos / Playlists filters, Quick Picks, Recommendations, and Recently Played
+- **Full playback controls** — queue management, Play Next / Add to Queue, shuffle, repeat, lock-screen & notification controls on Android, and Windows media keys
+- **Offline downloads with metadata** — M4A and OPUS on Android (saved to `Music/Muzice` and played offline automatically); MP3 (128–320 kbps), M4A, OPUS, and WAV on Windows/Web — tagged with title, artist, and square cover art
+- **Playlists** — open from search, paste a YouTube link, or use **Share → Muzice** from the YouTube app; save playlists to your library and download as a single ZIP or separate files
+- **Liquid-glass UI** — adaptive artwork-tinted backdrop, floating sliding navigation dock on mobile, and Dark / Light / System themes
 
-All stream and download traffic is fetched in bounded 4 MB range requests: YouTube throttles a
-single open-ended request to ~30 KB/s, which is what made long tracks and playlist ZIPs crawl.
+---
 
-## Windows app
+## Build from Source
 
+Requires **JDK 17+** (JDK 21+ recommended for `jpackage` Windows packaging) and the **Android SDK** (for the Android module).
+
+### Android
+Create `local.properties` in the repo root pointing to your Android SDK:
+```properties
+sdk.dir=C\:\\Path\\To\\Android\\Sdk
 ```
-gradlew.bat :web:runDesktop          # run from source
-gradlew.bat :web:zipDesktop          # build web/build/dist/MuZice-windows-1.1.0.zip
+Then build:
+```bash
+./gradlew :app:assembleRelease    # app/build/outputs/apk/release/app-release.apk
+./gradlew :app:assembleDebug      # app/build/outputs/apk/debug/app-debug.apk
 ```
+> Note: The release build is signed with your local debug keystore so you can sideload it right away. Configure a release keystore in `app/build.gradle.kts` before publishing to an app store.
 
-The zip contains a `MuZice` folder (`MuZice.exe`, a bundled Java runtime, FFmpeg). Unzip it
-anywhere and run `MuZice.exe` — no Java needed. The app listens on `127.0.0.1:47390` (a fixed
-port so history and settings survive restarts), opens one window per launch, and quits a few
-seconds after its last window is closed. Logs go to `%USERPROFILE%\.muzice\muzice.log`.
+### Windows Desktop App
+```bash
+./gradlew :web:runDesktop         # run directly from source
+./gradlew :web:zipDesktop         # package web/build/dist/MuZice-windows-1.1.0.zip
+```
+The desktop app binds to `127.0.0.1:47390` (so history and settings persist across launches), opens a single app window, and shuts down automatically after the window closes. Logs are written to `%USERPROFILE%\.muzice\muzice.log`.
 
-Environment switches:
+### Local Web Server
+```bash
+./gradlew :web:installDist
+web/build/install/web/bin/web     # or web.bat on Windows
+```
+Open `http://localhost:8080`.
 
-| Variable | Effect |
+### Environment Variables (Web / Desktop)
+
+| Variable | Description |
 | --- | --- |
-| `MUZICE_PORT` | Use a different port than 47390 |
-| `MUZICE_DESKTOP_OPEN=0` | Start the server without opening a window |
-| `MUZICE_FFMPEG` | Path to the FFmpeg binary |
-| `MUZICE_YTDLP` | Path to a `yt-dlp` binary |
+| `MUZICE_PORT` | Override the default port (`47390` on desktop, `8080` on web) |
+| `MUZICE_DESKTOP_OPEN=0` | Start the local server without opening a window |
+| `MUZICE_FFMPEG` | Custom path to the `ffmpeg` binary |
+| `MUZICE_YTDLP` | Custom path to a `yt-dlp` binary |
+| `MUZICE_GOOGLE_CLIENT_ID` | Optional Google OAuth client ID for sign-in |
 
-The app exits when you close its window. If it is force-killed, no state is left
-behind: resolved stream URLs live in memory only.
+---
 
-## Download engine: yt-dlp (recommended)
+## Project Layout
 
-Muzice ships with two interchangeable download engines:
-
-1. **yt-dlp** — used automatically when a binary is found. yt-dlp is patched for
-   YouTube's anti-bot changes far more often than the bundled extractor, so this
-   is the engine that keeps working. Put `yt-dlp.exe` in `tools/yt-dlp/`, install
-   it on your `PATH`, or set `MUZICE_YTDLP`.
-2. **Built-in extractor** (NewPipeExtractor) — the fallback when yt-dlp is absent.
-
-Search, suggestions and playlists always use the built-in extractor; only stream
-resolution and file downloads prefer yt-dlp. The active engine is shown in the
-download dialog.
-
-FFmpeg (`tools/ffmpeg/ffmpeg.exe`) is required for MP3/WAV and for converting the
-stream to M4A; without it, downloads fall back to the source audio format.
-
-## Run locally
-
-Requires JDK 17+ (built with 24).
-
-```
-gradlew.bat :web:installDist
-web\build\install\web\bin\web.bat
+```text
+Muzice/
+├── app/                 # Native Android app (Jetpack Compose, Media3/ExoPlayer, WorkManager)
+├── web/                 # Ktor web server, static frontend, and Windows desktop launcher
+├── assets/              # Brand logos
+├── .github/workflows/   # Automated Android + Windows release builds
+├── Dockerfile           # Container image for self-hosting
+└── render.yaml          # Render deployment blueprint
 ```
 
-Open http://localhost:8080
+## License & Legal
 
-Optional: place `ffmpeg.exe` in `tools/ffmpeg/` (or install ffmpeg) to enable MP3/WAV.
-Optional: set `muziceGoogleClientId=...` in `local.properties` (or env `MUZICE_GOOGLE_CLIENT_ID`) to enable Google sign-in.
+Muzice is licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE) for details.
 
-## Deploy (Docker)
-
-```
-docker build -t muzice .
-docker run -p 8080:8080 -e MUZICE_GOOGLE_CLIENT_ID=your-client-id muzice
-```
-
-A `render.yaml` blueprint is included for one-click deploys on Render.
-
-## Project layout
-
-- `web/` — Ktor server, static frontend and the Windows launcher (`Desktop.kt`)
-- `app/` — Android app
-
-## Android app
-
-```
-gradlew.bat :app:assembleRelease     # app/build/outputs/apk/release/app-release.apk
-```
-
-The release APK is signed with your local debug key so it installs directly; use a real
-keystore before distributing it. Set `sdk.dir` in `local.properties` to your Android SDK.
-
-## Legal
-
-Muzice streams and downloads content from YouTube. Only download content you
-have the right to keep. Respect YouTube's Terms of Service and local copyright
-law; this project is for personal, educational use.
+Only download content you have the right to keep, and respect YouTube's Terms of Service and local copyright law. This project is provided for personal and educational use.
