@@ -2,159 +2,171 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#09090b">
 <title>Muzice</title>
-<link rel="icon" type="image/png" href="/wordmark.png">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<div class="glow glow-a"></div>
-<div class="glow glow-b"></div>
-<div class="glow glow-c"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12.3-7.4a1 1 0 0 0 0-1.72L8.5 3.74A1 1 0 0 0 7 4.6Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 5.2v13.6a.8.8 0 0 0 1.2.7l10-6.8a.8.8 0 0 0 0-1.4l-10-6.8a.8.8 0 0 0-1.2.7Z" fill="currentColor" stroke="none"/><path d="M19 5v14"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 5.2v13.6a.8.8 0 0 1-1.2.7l-10-6.8a.8.8 0 0 1 0-1.4l10-6.8a.8.8 0 0 1 1.2.7Z" fill="currentColor" stroke="none"/><path d="M5 5v14"/></symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-repeat-one" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-queue" viewBox="0 0 24 24"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></symbol>
+    <symbol id="i-queue-add" viewBox="0 0 24 24"><path d="M11 12H3"/><path d="M16 6H3"/><path d="M16 18H3"/><path d="M18 9v6"/><path d="M21 12h-6"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.7"/></symbol>
+    <symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></symbol>
+  </defs>
+</svg>
 
-<header class="glass topbar">
-  <nav class="nav">
-    <button class="navlink active" data-view="home">Search</button>
-    <button class="navlink" data-view="playlists">Playlists</button>
+<div class="backdrop" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="#/" title="Muzice">
+    <img src="/icon-192.png" alt="" class="brand-icon">
+    <span class="brand-name">Muzice</span>
+  </a>
+  <nav class="tabs" aria-label="Sections">
+    <a class="tab" href="#/" data-tab="home"><svg class="i"><use href="#i-home"/></svg><span>Home</span></a>
+    <a class="tab" href="#/library" data-tab="library"><svg class="i"><use href="#i-library"/></svg><span>Library</span></a>
+    <a class="tab" href="#/import" data-tab="import"><svg class="i"><use href="#i-link"/></svg><span>Import</span></a>
   </nav>
-  <div class="topbar-right">
-    <button id="theme-toggle" class="iconbtn" title="Toggle theme">◐</button>
-    <div id="auth-area"></div>
+  <div class="search" id="search">
+    <svg class="i search-icon"><use href="#i-search"/></svg>
+    <input id="search-input" type="search" placeholder="Search songs, artists, playlists" autocomplete="off" spellcheck="false" aria-label="Search">
+    <kbd class="search-kbd">/</kbd>
+    <button id="search-clear" class="icon-btn sm hidden" title="Clear" aria-label="Clear search"><svg class="i"><use href="#i-close"/></svg></button>
+    <div id="suggestions" class="suggestions hidden" role="listbox"></div>
+  </div>
+  <div class="top-actions">
+    <button id="dl-toggle" class="icon-btn" title="Downloads" aria-label="Downloads">
+      <svg class="i"><use href="#i-download"/></svg>
+      <span id="dl-badge" class="badge hidden">0</span>
+    </button>
+    <button id="theme-toggle" class="icon-btn" title="Switch theme" aria-label="Switch theme">
+      <svg class="i"><use id="theme-icon" href="#i-sun"/></svg>
+    </button>
+    <div id="auth-area" class="auth"></div>
   </div>
 </header>
 
-<main>
-  <section id="view-home">
-    <div class="hero" id="brand-home" title="Muzice">
-      <img src="/wordmark.png" alt="Muzice" class="hero-logo">
-    </div>
-    <div class="searchwrap">
-      <div class="glass searchbar">
-        <span class="searchicon">⌕</span>
-        <input id="search-input" type="text" placeholder="Search songs, artists, playlists…" autocomplete="off">
-        <button id="search-clear" class="iconbtn hidden" title="Clear">✕</button>
-      </div>
-      <div id="suggestions" class="glass suggestions hidden"></div>
-      <div id="chips" class="chips hidden">
-        <button class="chip active" data-filter="songs">Songs</button>
-        <button class="chip" data-filter="videos">Videos</button>
-        <button class="chip" data-filter="playlists">Playlists</button>
-      </div>
-    </div>
+<main id="view" tabindex="-1"></main>
 
-    <div id="playlist-detail" class="hidden">
-      <div class="detail-head">
-        <button id="detail-back" class="iconbtn">←</button>
-        <div class="detail-meta">
-          <h2 id="detail-title"></h2>
-          <p id="detail-sub"></p>
-        </div>
-        <button id="detail-playall" class="btn">▶ Play all</button>
-        <button id="detail-dlall" class="btn primary">↓ Download all</button>
-      </div>
-      <div id="detail-list" class="rows"></div>
-    </div>
-
-    <h2 id="home-title">Recommended</h2>
-    <div id="grid" class="grid"></div>
-    <div id="status" class="status hidden"></div>
-  </section>
-
-  <section id="view-playlists" class="hidden">
-    <div class="glass card">
-      <h3>Playlist downloader</h3>
-      <p class="muted">Paste a YouTube playlist link — grab everything as one ZIP, or download the tracks separately.</p>
-      <div class="import-row">
-        <input id="pl2-input" type="text" placeholder="https://www.youtube.com/playlist?list=…">
-        <button id="pl2-load" class="btn primary">Load</button>
-      </div>
-      <div id="pl2-result" class="muted"></div>
-    </div>
-
-    <div id="pl2-box" class="hidden">
-      <div class="detail-head">
-        <div class="detail-meta">
-          <h2 id="pl2-title"></h2>
-          <p id="pl2-sub"></p>
-        </div>
-      </div>
-      <div class="glass card bulk-card">
-        <div class="dl-group">
-          <span class="dl-label">Format</span>
-          <div id="pl2-formats" class="chiprow"></div>
-        </div>
-        <div class="dl-group" id="pl2-q-group" style="margin-bottom:0">
-          <span class="dl-label">MP3 quality</span>
-          <div id="pl2-quality" class="chiprow"></div>
-        </div>
-      </div>
-      <div class="dl-options">
-        <button id="pl2-zip" class="dl-option glass">
-          <span class="do-icon">📦</span>
-          <span class="do-text">
-            <span class="do-title">Download as ZIP</span>
-            <span class="do-desc" id="pl2-zip-desc">One .zip file with every track</span>
-          </span>
-        </button>
-        <button id="pl2-separate" class="dl-option glass">
-          <span class="do-icon">🎵</span>
-          <span class="do-text">
-            <span class="do-title">Download separately</span>
-            <span class="do-desc" id="pl2-sep-desc">Each track as an individual file</span>
-          </span>
-        </button>
-      </div>
-      <div id="pl2-list" class="rows"></div>
-
-      <div class="lib-head" style="margin-top:28px">
-        <h2>History</h2>
-        <button id="history-clear" class="btn subtle">Clear</button>
-      </div>
-      <div id="history-list" class="rows"></div>
-    </div>
-  </section>
-</main>
-
-<footer id="player" class="glass player hidden">
-  <img id="player-art" src="" alt="">
-  <div class="player-meta">
-    <div id="player-title"></div>
-    <div id="player-artist" class="muted"></div>
-  </div>
-  <div class="player-center">
-    <button id="player-toggle" class="iconbtn big">▶</button>
-    <div class="progress-row">
-      <span id="time-cur" class="muted tiny">0:00</span>
-      <input id="seek" type="range" min="0" max="1000" value="0">
-      <span id="time-total" class="muted tiny">0:00</span>
+<footer id="player" class="player hidden" aria-label="Player">
+  <div class="p-progress-mobile"><i id="p-mini-fill"></i></div>
+  <div class="p-left">
+    <img id="p-art" alt="" src="/icon-192.png">
+    <div class="p-meta">
+      <div id="p-title" class="p-title"></div>
+      <div id="p-artist" class="p-artist"></div>
     </div>
   </div>
-  <div class="player-right">
-    <button id="player-dl" class="iconbtn" title="Download">↓</button>
-    <input id="volume" type="range" min="0" max="100" value="100" class="vol">
+  <div class="p-center">
+    <div class="p-controls">
+      <button id="p-shuffle" class="icon-btn ghost sm" title="Shuffle" aria-label="Shuffle"><svg class="i"><use href="#i-shuffle"/></svg></button>
+      <button id="p-prev" class="icon-btn ghost" title="Previous" aria-label="Previous"><svg class="i"><use href="#i-prev"/></svg></button>
+      <button id="p-toggle" class="play-btn" title="Play (Space)" aria-label="Play"><svg class="i"><use id="p-toggle-icon" href="#i-play"/></svg></button>
+      <button id="p-next" class="icon-btn ghost" title="Next" aria-label="Next"><svg class="i"><use href="#i-next"/></svg></button>
+      <button id="p-repeat" class="icon-btn ghost sm" title="Repeat" aria-label="Repeat"><svg class="i"><use id="p-repeat-icon" href="#i-repeat"/></svg></button>
+    </div>
+    <div class="p-seek">
+      <span id="p-cur" class="p-time">0:00</span>
+      <input id="p-seekbar" class="range" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek">
+      <span id="p-total" class="p-time">0:00</span>
+    </div>
+  </div>
+  <div class="p-right">
+    <button id="p-dl" class="icon-btn ghost" title="Download" aria-label="Download"><svg class="i"><use href="#i-download"/></svg></button>
+    <button id="p-queue" class="icon-btn ghost" title="Queue" aria-label="Queue"><svg class="i"><use href="#i-queue"/></svg></button>
+    <button id="p-mute" class="icon-btn ghost" title="Mute" aria-label="Mute"><svg class="i"><use id="p-vol-icon" href="#i-volume"/></svg></button>
+    <input id="p-volume" class="range vol" type="range" min="0" max="100" value="100" aria-label="Volume">
   </div>
 </footer>
 
-<div id="dl-modal" class="modal hidden">
-  <div class="glass modal-card">
-    <h3>Download</h3>
-    <div id="dl-title" class="muted dl-title"></div>
-    <div class="dl-group">
-      <span class="dl-label">Format</span>
-      <div id="dl-formats" class="chiprow"></div>
+<aside id="queue-panel" class="panel hidden" aria-label="Queue">
+  <div class="panel-head">
+    <h3>Queue</h3>
+    <div class="panel-tools">
+      <button id="queue-clear" class="btn ghost sm">Clear upcoming</button>
+      <button class="icon-btn sm" data-close="queue-panel" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
     </div>
-    <div class="dl-group" id="dl-q-group">
-      <span class="dl-label">Quality</span>
-      <div id="dl-quality" class="chiprow"></div>
+  </div>
+  <div id="queue-body" class="panel-body"></div>
+</aside>
+
+<aside id="dl-panel" class="panel hidden" aria-label="Downloads">
+  <div class="panel-head">
+    <h3>Downloads</h3>
+    <div class="panel-tools">
+      <button id="dl-clear" class="btn ghost sm">Clear finished</button>
+      <button class="icon-btn sm" data-close="dl-panel" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
     </div>
-    <div class="modal-actions">
-      <button id="dl-cancel" class="btn subtle">Cancel</button>
-      <button id="dl-go" class="btn primary">Download</button>
+  </div>
+  <div id="dl-body" class="panel-body"></div>
+</aside>
+
+<div id="dl-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="dl-heading">
+  <div class="modal-card">
+    <div class="modal-head">
+      <img id="dl-art" alt="">
+      <div class="modal-titles">
+        <h3 id="dl-heading">Download</h3>
+        <div id="dl-subject" class="muted ellipsis"></div>
+      </div>
+      <button id="dl-close" class="icon-btn sm" aria-label="Close"><svg class="i"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="field">
+      <span class="label">Format</span>
+      <div id="dl-formats" class="seg"></div>
+    </div>
+    <div class="field" id="dl-q-field">
+      <span class="label">Quality</span>
+      <div id="dl-quality" class="seg"></div>
+    </div>
+    <div id="dl-hint" class="hint"></div>
+    <div class="field hidden" id="dl-mode-field">
+      <span class="label">Save as</span>
+      <div class="mode-grid">
+        <button class="mode" data-mode="zip"><svg class="i"><use href="#i-archive"/></svg><span><b>One ZIP file</b><small>Every track in a single archive</small></span></button>
+        <button class="mode" data-mode="separate"><svg class="i"><use href="#i-note"/></svg><span><b>Separate files</b><small>Each track saved on its own</small></span></button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <span id="dl-engine" class="muted tiny"></span>
+      <div class="modal-actions">
+        <button id="dl-cancel" class="btn ghost">Cancel</button>
+        <button id="dl-go" class="btn primary"><svg class="i"><use href="#i-download"/></svg><span>Download</span></button>
+      </div>
     </div>
   </div>
 </div>
 
-<audio id="audio" preload="none"></audio>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<audio id="audio" preload="auto"></audio>
 <script src="/app.js"></script>
 </body>
 </html>

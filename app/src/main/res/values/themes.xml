@@ -2,6 +2,6 @@
     <style name="Theme.Muzice" parent="android:Theme.Material.NoActionBar">
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowBackground">#060806</item>
+        <item name="android:windowBackground">#09090B</item>
     </style>
 </resources>

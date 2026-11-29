@@ -82,8 +82,18 @@ object YT {
         title = name ?: "",
         uploader = uploaderName ?: "",
         durationSec = duration,
-        thumbUrl = thumbnails.lastOrNull()?.url ?: ""
+        thumbUrl = bestThumb(thumbnails)
     )
+
+    private val sizedArt = Regex("=w\\d+-h\\d+[^/]*$")
+
+    /** YouTube Music hands out 120px art by default; ask its image server for 544px. */
+    fun bestThumb(images: List<org.schabi.newpipe.extractor.Image>): String {
+        val url = images.maxByOrNull { it.height }?.url ?: images.lastOrNull()?.url ?: return ""
+        return if (url.contains("googleusercontent.com") && sizedArt.containsMatchIn(url)) {
+            url.replace(sizedArt, "=w544-h544-l90-rj")
+        } else url
+    }
 
     enum class SearchFilter(val id: String) {
         SONGS(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS),
@@ -111,7 +121,7 @@ object YT {
                             url = it.url,
                             uploader = it.uploaderName ?: "",
                             trackCount = it.streamCount,
-                            thumbUrl = it.thumbnails.lastOrNull()?.url ?: ""
+                            thumbUrl = bestThumb(it.thumbnails)
                         )
                     }
             )
@@ -125,7 +135,13 @@ object YT {
         "new music this week"
     )
 
+    @Volatile
+    private var recommendedCache: Pair<Long, List<Track>>? = null
+
     suspend fun recommended(): List<Track> = withContext(Dispatchers.IO) {
+        recommendedCache?.let { (at, list) ->
+            if (list.isNotEmpty() && System.currentTimeMillis() - at < 30 * 60_000) return@withContext list
+        }
         ensure()
         val out = LinkedHashMap<String, Track>()
         for (q in recommendedQueries) {
@@ -135,7 +151,7 @@ object YT {
                 .filter { it.durationSec in 60..600 }
                 .forEach { out.putIfAbsent(it.videoId, it) }
         }
-        out.values.take(36)
+        out.values.take(36).also { if (it.isNotEmpty()) recommendedCache = System.currentTimeMillis() to it }
     }
 
     suspend fun playlist(url: String, maxTracks: Int = 200): PlaylistResult = withContext(Dispatchers.IO) {
@@ -184,7 +200,7 @@ object YT {
                 title = info.name ?: "",
                 uploader = info.uploaderName ?: "",
                 durationSec = info.duration,
-                thumbUrl = info.thumbnails.lastOrNull()?.url ?: ""
+                thumbUrl = bestThumb(info.thumbnails)
             )
         )
     }

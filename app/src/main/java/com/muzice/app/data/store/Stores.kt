@@ -6,26 +6,57 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.muzice.app.data.model.Account
 import com.muzice.app.data.model.DownloadEntry
+import com.muzice.app.data.model.DownloadFormat
+import com.muzice.app.data.model.DownloadState
+import com.muzice.app.data.model.PlaylistSummary
 import com.muzice.app.data.model.Track
 import com.muzice.app.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+
+/**
+ * Process-wide stores. Download workers and the UI must share one instance each —
+ * separate copies meant download progress never reached the screen.
+ */
+object Stores {
+    lateinit var settings: SettingsStore
+        private set
+    lateinit var history: HistoryStore
+        private set
+    lateinit var downloads: DownloadsStore
+        private set
+    lateinit var saved: SavedPlaylistsStore
+        private set
+
+    @Synchronized
+    fun init(context: Context) {
+        if (::settings.isInitialized) return
+        val app = context.applicationContext
+        settings = SettingsStore(app)
+        history = HistoryStore(app)
+        downloads = DownloadsStore(app)
+        saved = SavedPlaylistsStore(app)
+    }
+}
 
 private val Context.settingsStore by preferencesDataStore("muzice_settings")
 
 class SettingsStore(private val context: Context) {
     private val keyTheme = stringPreferencesKey("theme_mode")
     private val keyAccount = stringPreferencesKey("account")
+    private val keyFormat = stringPreferencesKey("download_format")
 
     val themeMode: Flow<ThemeMode> = context.settingsStore.data.map { p ->
-        when (p[keyTheme]) {
-            "LIGHT" -> ThemeMode.LIGHT
-            "DARK" -> ThemeMode.DARK
-            else -> ThemeMode.SYSTEM
-        }
+        runCatching { ThemeMode.valueOf(p[keyTheme] ?: "") }.getOrDefault(ThemeMode.SYSTEM)
+    }
+
+    val downloadFormat: Flow<DownloadFormat> = context.settingsStore.data.map { p ->
+        runCatching { DownloadFormat.valueOf(p[keyFormat] ?: "") }.getOrDefault(DownloadFormat.M4A)
     }
 
     val account: Flow<Account?> = context.settingsStore.data.map { p ->
@@ -41,6 +72,10 @@ class SettingsStore(private val context: Context) {
         context.settingsStore.edit { it[keyTheme] = mode.name }
     }
 
+    suspend fun setDownloadFormat(format: DownloadFormat) {
+        context.settingsStore.edit { it[keyFormat] = format.name }
+    }
+
     suspend fun setAccount(account: Account?) {
         context.settingsStore.edit {
             if (account == null) it.remove(keyAccount)
@@ -54,114 +89,157 @@ class SettingsStore(private val context: Context) {
     }
 }
 
-private fun trackJson(t: Track, extra: JSONObject.() -> Unit = {}): JSONObject =
-    JSONObject()
-        .put("videoId", t.videoId)
-        .put("url", t.url)
-        .put("title", t.title)
-        .put("uploader", t.uploader)
-        .put("duration", t.durationSec)
-        .put("thumb", t.thumbUrl)
-        .apply(extra)
+private fun Track.toJson(): JSONObject = JSONObject()
+    .put("videoId", videoId)
+    .put("url", url)
+    .put("title", title)
+    .put("uploader", uploader)
+    .put("duration", durationSec)
+    .put("thumb", thumbUrl)
 
-private fun jsonToTrack(o: JSONObject) = Track(
-    videoId = o.optString("videoId"),
-    url = o.optString("url"),
-    title = o.optString("title"),
-    uploader = o.optString("uploader"),
-    durationSec = o.optLong("duration"),
-    thumbUrl = o.optString("thumb")
+private fun JSONObject.toTrack() = Track(
+    videoId = optString("videoId"),
+    url = optString("url"),
+    title = optString("title"),
+    uploader = optString("uploader"),
+    durationSec = optLong("duration"),
+    thumbUrl = optString("thumb")
 )
 
-open class JsonListStore(private val context: Context, private val fileName: String) {
-    protected val state = MutableStateFlow<List<Track>>(emptyList())
-    private var loaded = false
-
-    init {
-        load()
-    }
-
-    private fun load() {
-        if (loaded) return
-        loaded = true
+/** Small JSON-file backed list; writes go through a temp file so a crash can't truncate it. */
+private class JsonFile(context: Context, name: String) {
+    private val file = File(context.filesDir, name)
+    fun read(): JSONArray? = runCatching { if (file.exists()) JSONArray(file.readText()) else null }.getOrNull()
+    fun write(arr: JSONArray) {
         runCatching {
-            val f = java.io.File(context.filesDir, fileName)
-            if (f.exists()) {
-                val arr = JSONArray(f.readText())
-                state.value = List(arr.length()) { jsonToTrack(arr.getJSONObject(it)) }
-            }
-        }
-    }
-
-    protected fun persist(list: List<Track>) {
-        runCatching {
-            val arr = JSONArray()
-            list.forEach { arr.put(trackJson(it)) }
-            java.io.File(context.filesDir, fileName).writeText(arr.toString())
+            val tmp = File(file.parentFile, file.name + ".tmp")
+            tmp.writeText(arr.toString())
+            tmp.renameTo(file)
         }
     }
 }
 
-class HistoryStore(context: Context) : JsonListStore(context, "history.json") {
-    val history: MutableStateFlow<List<Track>> = state
+class HistoryStore(context: Context) {
+    private val json = JsonFile(context, "history.json")
+    private val _items = MutableStateFlow(
+        json.read()?.let { arr -> List(arr.length()) { arr.getJSONObject(it).toTrack() } }.orEmpty()
+    )
+    val items: StateFlow<List<Track>> = _items
 
+    @Synchronized
     fun record(track: Track) {
-        val updated = listOf(track) + state.value.filterNot { it.videoId == track.videoId }
-        val trimmed = if (updated.size > 200) updated.take(200) else updated
-        state.value = trimmed
-        persist(trimmed)
+        if (track.videoId.isBlank()) return
+        val updated = (listOf(track) + _items.value.filterNot { it.videoId == track.videoId }).take(200)
+        _items.value = updated
+        json.write(JSONArray().apply { updated.forEach { put(it.toJson()) } })
     }
 
+    @Synchronized
     fun clear() {
-        state.value = emptyList()
-        persist(emptyList())
+        _items.value = emptyList()
+        json.write(JSONArray())
+    }
+}
+
+class SavedPlaylistsStore(context: Context) {
+    private val json = JsonFile(context, "saved_playlists.json")
+    private val _items = MutableStateFlow(
+        json.read()?.let { arr ->
+            List(arr.length()) {
+                val o = arr.getJSONObject(it)
+                PlaylistSummary(o.optString("name"), o.optString("url"), o.optString("uploader"), o.optLong("count"), o.optString("thumb"))
+            }
+        }.orEmpty()
+    )
+    val items: StateFlow<List<PlaylistSummary>> = _items
+
+    fun isSaved(url: String) = _items.value.any { it.url == url }
+
+    @Synchronized
+    fun toggle(p: PlaylistSummary): Boolean {
+        val saved = !isSaved(p.url)
+        _items.value = if (saved) listOf(p) + _items.value else _items.value.filterNot { it.url == p.url }
+        json.write(JSONArray().apply {
+            _items.value.forEach {
+                put(JSONObject().put("name", it.name).put("url", it.url).put("uploader", it.uploader)
+                    .put("count", it.trackCount).put("thumb", it.thumbUrl))
+            }
+        })
+        return saved
     }
 }
 
 class DownloadsStore(context: Context) {
-    val entries = MutableStateFlow<Map<String, DownloadEntry>>(emptyMap())
-    private val file = java.io.File(context.filesDir, "downloads.json")
+    private val json = JsonFile(context, "downloads.json")
+    private val _entries = MutableStateFlow<Map<String, DownloadEntry>>(load())
+    /** Newest first. */
+    val entries: StateFlow<Map<String, DownloadEntry>> = _entries
 
-    init {
-        runCatching {
-            if (file.exists()) {
-                val arr = JSONArray(file.readText())
-                entries.value = List(arr.length()) { i ->
-                    val o = arr.getJSONObject(i)
-                    o.getString("videoId") to DownloadEntry(
-                        o.getString("videoId"), o.getString("title"), o.getString("uploader"),
-                        o.optString("thumb"), o.optString("state"), o.optInt("progress")
-                    )
-                }.toMap()
+    private fun load(): Map<String, DownloadEntry> {
+        val arr = json.read() ?: return emptyMap()
+        return List(arr.length()) { i ->
+            val o = arr.getJSONObject(i)
+            val state = runCatching { DownloadState.valueOf(o.optString("state")) }.getOrElse {
+                if (o.optString("state") == "Done") DownloadState.DONE else DownloadState.FAILED
             }
-        }
+            DownloadEntry(
+                videoId = o.getString("videoId"),
+                title = o.optString("title"),
+                uploader = o.optString("uploader"),
+                thumbUrl = o.optString("thumb"),
+                // Anything mid-flight when the app died shows as failed rather than stuck;
+                // WorkManager resumes such work and the worker updates the state again.
+                state = if (state == DownloadState.DONE) DownloadState.DONE else DownloadState.FAILED,
+                progress = o.optInt("progress"),
+                format = runCatching { DownloadFormat.valueOf(o.optString("format")) }.getOrDefault(DownloadFormat.M4A),
+                fileUri = o.optString("fileUri"),
+                sizeBytes = o.optLong("size"),
+                error = o.optString("error"),
+                url = o.optString("url"),
+                durationSec = o.optLong("duration"),
+                updatedAt = o.optLong("updatedAt")
+            )
+        }.sortedByDescending { it.updatedAt }.associateBy { it.videoId }
     }
 
+    fun get(videoId: String): DownloadEntry? = _entries.value[videoId]
+
+    fun localUriFor(videoId: String): String? =
+        _entries.value[videoId]?.takeIf { it.state == DownloadState.DONE && it.fileUri.isNotBlank() }?.fileUri
+
+    @Synchronized
     fun update(entry: DownloadEntry) {
-        entries.value = entries.value + (entry.videoId to entry)
-        persist()
+        val e = entry.copy(updatedAt = System.currentTimeMillis())
+        _entries.value = linkedMapOf(e.videoId to e) + (_entries.value - e.videoId)
+        if (e.state != DownloadState.DOWNLOADING) persist()
     }
 
+    /** Frequent progress ticks update memory only; the file is written on state changes. */
+    @Synchronized
+    fun progress(videoId: String, percent: Int) {
+        val cur = _entries.value[videoId] ?: return
+        if (cur.progress == percent && cur.state == DownloadState.DOWNLOADING) return
+        _entries.value = _entries.value + (videoId to cur.copy(state = DownloadState.DOWNLOADING, progress = percent))
+    }
+
+    @Synchronized
     fun remove(videoId: String) {
-        entries.value = entries.value - videoId
+        _entries.value = _entries.value - videoId
         persist()
     }
 
     private fun persist() {
-        runCatching {
-            val arr = JSONArray()
-            entries.value.values.forEach {
-                arr.put(
+        json.write(JSONArray().apply {
+            _entries.value.values.forEach {
+                put(
                     JSONObject()
-                        .put("videoId", it.videoId)
-                        .put("title", it.title)
-                        .put("uploader", it.uploader)
-                        .put("thumb", it.thumbUrl)
-                        .put("state", it.state)
-                        .put("progress", it.progress)
+                        .put("videoId", it.videoId).put("title", it.title).put("uploader", it.uploader)
+                        .put("thumb", it.thumbUrl).put("state", it.state.name).put("progress", it.progress)
+                        .put("format", it.format.name).put("fileUri", it.fileUri).put("size", it.sizeBytes)
+                        .put("error", it.error).put("url", it.url).put("duration", it.durationSec)
+                        .put("updatedAt", it.updatedAt)
                 )
             }
-            file.writeText(arr.toString())
-        }
+        })
     }
 }
